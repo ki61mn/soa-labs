@@ -1,0 +1,37 @@
+test_a2a_duplicate (test_lab4.Tests.test_a2a_duplicate) ... ok
+test_a2a_failure (test_lab4.Tests.test_a2a_failure) ... ok
+test_a2a_poll (test_lab4.Tests.test_a2a_poll) ... ok
+test_a2a_success (test_lab4.Tests.test_a2a_success) ... ok
+test_agent_card (test_lab4.Tests.test_agent_card) ... ok
+test_auth (test_lab4.Tests.test_auth) ... ok
+test_boolean (test_lab4.Tests.test_boolean) ... ok
+test_broker_persistence (test_lab4.Tests.test_broker_persistence) ... ok
+test_budget (test_lab4.Tests.test_budget) ... ok
+test_calls (test_lab4.Tests.test_calls) ... ok
+test_cost (test_lab4.Tests.test_cost) ... ok
+test_extra_fields (test_lab4.Tests.test_extra_fields) ... ok
+test_injection (test_lab4.Tests.test_injection) ... ok
+test_live_configuration (test_lab4.Tests.test_live_configuration) ... ok
+test_mcp_error (test_lab4.Tests.test_mcp_error) ... ok
+test_mcp_http (test_lab4.Tests.test_mcp_http) ... ok
+test_mcp_lifecycle (test_lab4.Tests.test_mcp_lifecycle) ... ok
+test_mcp_prompt (test_lab4.Tests.test_mcp_prompt) ... ok
+test_mcp_resource (test_lab4.Tests.test_mcp_resource) ... ok
+test_mcp_stdio (test_lab4.Tests.test_mcp_stdio) ... ok
+test_mcp_tools (test_lab4.Tests.test_mcp_tools) ... ok
+test_mcp_version (test_lab4.Tests.test_mcp_version) ... ok
+test_nan (test_lab4.Tests.test_nan) ... ok
+test_origin (test_lab4.Tests.test_origin) ... ok
+test_owner (test_lab4.Tests.test_owner) ... ok
+test_replay (test_lab4.Tests.test_replay) ... ok
+test_rest_idempotency (test_lab4.Tests.test_rest_idempotency) ... ok
+test_rounds (test_lab4.Tests.test_rounds) ... ok
+test_size (test_lab4.Tests.test_size) ... ok
+test_unknown_tool (test_lab4.Tests.test_unknown_tool) ... ok
+test_usage (test_lab4.Tests.test_usage) ... ok
+test_write_policy (test_lab4.Tests.test_write_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 3.714s
+
+OK
