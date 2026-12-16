@@ -1,0 +1,82 @@
+name: soa-lab2
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks:
+      - soa-network
+
+  vehicle-service:
+    build: ./vehicle-service
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - soa-network
+
+  mileage-service:
+    build: ./mileage-service
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - soa-network
+
+  fuel-service:
+    build: ./fuel-service
+    environment:
+      VEHICLE_URL: http://vehicle-service:8000
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      vehicle-service:
+        condition: service_started
+    networks:
+      - soa-network
+
+  analytics-service:
+    build: ./analytics-service
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "127.0.0.1:8090:8000"
+    environment:
+      VEHICLE_URL: http://vehicle-service:8000
+      FUEL_URL: http://fuel-service:8000
+      MILEAGE_URL: http://mileage-service:8000
+      ANALYTICS_URL: http://analytics-service:8000
+    depends_on:
+      - vehicle-service
+      - fuel-service
+      - mileage-service
+      - analytics-service
+    networks:
+      - soa-network
+
+networks:
+  soa-network:
+    driver: bridge
