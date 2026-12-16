@@ -1,0 +1,80 @@
+[
+  {
+    "mode": "success",
+    "saga_id": "684e9ee0-ee66-4349-9b56-03cb072bbc7a",
+    "state": "COMPLETED",
+    "reason": null,
+    "analytics": 1,
+    "replay": true,
+    "events": [
+      {
+        "seq": 1,
+        "event_id": "086f8649-f1db-47bc-b8cd-578a7016c6d2",
+        "aggregate_id": "684e9ee0-ee66-4349-9b56-03cb072bbc7a",
+        "version": 1,
+        "kind": "RefuelingRecorded",
+        "data": "{\"vehicle_id\": \"car-1\", \"liters\": 40, \"amount_minor\": 240000, \"odometer\": 120500, \"mode\": \"success\", \"deadline\": 1005}"
+      },
+      {
+        "seq": 2,
+        "event_id": "e90f38bd-fb84-4f87-81fe-b2e8e40867ef",
+        "aggregate_id": "684e9ee0-ee66-4349-9b56-03cb072bbc7a",
+        "version": 2,
+        "kind": "RefuelingConfirmed",
+        "data": "{}"
+      }
+    ]
+  },
+  {
+    "mode": "fail",
+    "saga_id": "528ae3b2-367a-4256-8de5-fbffd3d99ac4",
+    "state": "CANCELLED",
+    "reason": "DLQ",
+    "analytics": 0,
+    "replay": true,
+    "events": [
+      {
+        "seq": 1,
+        "event_id": "dfc980ea-2097-43e3-b4c9-3917d5b9298f",
+        "aggregate_id": "528ae3b2-367a-4256-8de5-fbffd3d99ac4",
+        "version": 1,
+        "kind": "RefuelingRecorded",
+        "data": "{\"vehicle_id\": \"car-1\", \"liters\": 40, \"amount_minor\": 240000, \"odometer\": 120500, \"mode\": \"fail\", \"deadline\": 1005}"
+      },
+      {
+        "seq": 2,
+        "event_id": "145c8ec5-9ade-49e6-8ce3-66631ca27743",
+        "aggregate_id": "528ae3b2-367a-4256-8de5-fbffd3d99ac4",
+        "version": 2,
+        "kind": "RefuelingCancelled",
+        "data": "{\"reason\": \"DLQ\"}"
+      }
+    ]
+  },
+  {
+    "mode": "pause",
+    "saga_id": "78e703fe-c062-47e1-a10b-99f60d0eaf36",
+    "state": "CANCELLED",
+    "reason": "TIMEOUT",
+    "analytics": 0,
+    "replay": true,
+    "events": [
+      {
+        "seq": 1,
+        "event_id": "1b5d73c5-1da2-4164-bd19-21fafa53c5a2",
+        "aggregate_id": "78e703fe-c062-47e1-a10b-99f60d0eaf36",
+        "version": 1,
+        "kind": "RefuelingRecorded",
+        "data": "{\"vehicle_id\": \"car-1\", \"liters\": 40, \"amount_minor\": 240000, \"odometer\": 120500, \"mode\": \"pause\", \"deadline\": 1005}"
+      },
+      {
+        "seq": 2,
+        "event_id": "0f7864ef-3928-4d90-a722-2800bd48d204",
+        "aggregate_id": "78e703fe-c062-47e1-a10b-99f60d0eaf36",
+        "version": 2,
+        "kind": "RefuelingCancelled",
+        "data": "{\"reason\": \"TIMEOUT\"}"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+test_broker_outage_and_recovery (test_saga.SagaTests.test_broker_outage_and_recovery) ... ok
+test_cancel_before_original_message (test_saga.SagaTests.test_cancel_before_original_message) ... ok
+test_completed_saga_cannot_be_cancelled (test_saga.SagaTests.test_completed_saga_cannot_be_cancelled) ... ok
+test_consumer_rollback_and_dlq (test_saga.SagaTests.test_consumer_rollback_and_dlq) ... ok
+test_duplicate_consumer_delivery (test_saga.SagaTests.test_duplicate_consumer_delivery) ... ok
+test_event_sourcing_rebuild (test_saga.SagaTests.test_event_sourcing_rebuild) ... ok
+test_expired_message_is_not_applied (test_saga.SagaTests.test_expired_message_is_not_applied) ... ok
+test_late_success_triggers_consumer_cleanup (test_saga.SagaTests.test_late_success_triggers_consumer_cleanup) ... ok
+test_outbox_atomic_rollback (test_saga.SagaTests.test_outbox_atomic_rollback) ... ok
+test_publish_confirm_crash_and_retry (test_saga.SagaTests.test_publish_confirm_crash_and_retry) ... ok
+test_repeated_compensation_is_idempotent (test_saga.SagaTests.test_repeated_compensation_is_idempotent) ... ok
+test_restart_preserves_deadline (test_saga.SagaTests.test_restart_preserves_deadline) ... ok
+test_success_after_deadline_without_timer_tick (test_saga.SagaTests.test_success_after_deadline_without_timer_tick) ... ok
+test_successful_saga (test_saga.SagaTests.test_successful_saga) ... ok
+test_timeout_compensation (test_saga.SagaTests.test_timeout_compensation) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.375s
+
+OK

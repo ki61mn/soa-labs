@@ -1,0 +1,49 @@
+x-app: &app
+  build: .
+  restart: on-failure
+x-broker-env: &broker-env
+  RABBITMQ_USER: ${RABBITMQ_USER:-lab}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-lab}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports: ["127.0.0.1:15683:15672"]
+    volumes: ["rabbit-data:/var/lib/rabbitmq"]
+  vehicle:
+    <<: *app
+    environment: {ROLE: vehicle}
+  fuel-api:
+    <<: *app
+    environment: {ROLE: fuel, DB_PATH: /data/fuel.db}
+    volumes: ["fuel-data:/data"]
+    ports: ["127.0.0.1:18083:8000"]
+  fuel-worker:
+    <<: *app
+    command: ["python", "worker.py"]
+    environment:
+      <<: *broker-env
+      ROLE: fuel
+      DB_PATH: /data/fuel.db
+    volumes: ["fuel-data:/data"]
+    depends_on: [rabbitmq]
+  analytics-api:
+    <<: *app
+    environment: {ROLE: analytics, DB_PATH: /data/analytics.db}
+    volumes: ["analytics-data:/data"]
+    ports: ["127.0.0.1:18084:8000"]
+  analytics-worker:
+    <<: *app
+    command: ["python", "worker.py"]
+    environment:
+      <<: *broker-env
+      ROLE: analytics
+      DB_PATH: /data/analytics.db
+    volumes: ["analytics-data:/data"]
+    depends_on: [rabbitmq]
+volumes:
+  fuel-data:
+  analytics-data:
+  rabbit-data:
