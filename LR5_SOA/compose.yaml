@@ -1,0 +1,28 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_HOSTNAME: http://localhost:8080
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports: ["127.0.0.1:8080:8080"]
+  vehicle-service:
+    build: {context: ., args: {APP_MODULE: app.vehicle:app}}
+    environment: &oidc_env
+      OIDC_ISSUER: http://localhost:8080/realms/fuel-lab
+      OIDC_JWKS_URL: http://keycloak:8080/realms/fuel-lab/protocol/openid-connect/certs
+      OIDC_AUDIENCE: fuel-api
+  fuel-service:
+    build: {context: ., args: {APP_MODULE: app.fuel:app}}
+    environment: *oidc_env
+  api-gateway:
+    build: {context: ., args: {APP_MODULE: app.gateway:app}}
+    environment:
+      <<: *oidc_env
+      VEHICLE_URL: http://vehicle-service:8000
+      FUEL_URL: http://fuel-service:8000
+    ports: ["127.0.0.1:8090:8000"]
+    depends_on: [vehicle-service, fuel-service, keycloak]
