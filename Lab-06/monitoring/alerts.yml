@@ -1,0 +1,21 @@
+groups:
+  - name: soa-lab6
+    rules:
+      - alert: NodeDown
+        expr: up{job="fuel-cluster"} == 0
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "Unreachable node {{ $labels.instance }}"
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, sum by (le,instance,role,shard) (rate(soa_http_request_duration_seconds_bucket{job="fuel-cluster",route=~"/refuelings|/internal/replicate"}[1m]))) > 0.5
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "p99 exceeds 500 ms on {{ $labels.instance }}"
+      - alert: ReplicationLag
+        expr: soa_replication_lag_seconds{job="fuel-cluster",role="primary"} > 5
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "Oldest unacknowledged replication on {{ $labels.instance }} exceeds 5 s"

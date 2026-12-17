@@ -1,0 +1,20 @@
+PASS five cluster nodes respond 
+PASS 30 writes succeed 
+PASS deterministic sharding and real replication [15, 15]
+PASS duplicate write idempotent 
+PASS conflicting duplicate rejected 
+PASS slow writes still succeed 
+PASS 10 injected errors reach coordinator 
+PASS write accepted while replica down 
+PASS replication lag exceeds 5 seconds 5.314
+PASS replication caught up after restart {'records': 31, 'pending': 0, 'lag_seconds': 0.0}
+PASS same trace across coordinator primary and replica 
+PASS parent span IDs link real request and replication 
+PASS measured p99 exceeds 500 ms 705.006
+PASS measured 5xx ratio equals 100 percent in error stage 
+PASS Prometheus histogram and counters exposed 
+PASS three incident tickets created over HTTP 
+PASS repeat notification deduplicated 
+PASS resolved alerts close the matching tickets 
+PASS n8n classification JavaScript executes 
+PASS 19 checks

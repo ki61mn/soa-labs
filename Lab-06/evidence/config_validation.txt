@@ -1,0 +1,15 @@
+PASS Python syntax cluster.py
+PASS YAML parse compose.yaml
+PASS JSON parse evidence/local_results.json
+PASS Python syntax incidents.py
+PASS YAML parse monitoring/alertmanager.yml
+PASS YAML parse monitoring/alerts.yml
+PASS JSON parse monitoring/grafana/dashboards/soa-cluster.json
+PASS YAML parse monitoring/grafana/provisioning/dashboards/dashboards.yml
+PASS YAML parse monitoring/grafana/provisioning/datasources/sources.yml
+PASS YAML parse monitoring/loki.yml
+PASS YAML parse monitoring/prometheus.yml
+PASS JSON parse n8n/incident-workflow.json
+PASS Python syntax verify_local.py
+PASS Python syntax verify_stack.py
+Note: syntax validation only; Docker and promtool were unavailable.

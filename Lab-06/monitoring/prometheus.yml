@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files: ["/etc/prometheus/alerts.yml"]
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+scrape_configs:
+  - job_name: fuel-cluster
+    static_configs:
+      - targets: ["coordinator:8000"]
+        labels: {role: coordinator, shard: "-"}
+      - targets: ["primary-0:8000"]
+        labels: {role: primary, shard: "0"}
+      - targets: ["primary-1:8000"]
+        labels: {role: primary, shard: "1"}
+      - targets: ["replica-0:8000"]
+        labels: {role: replica, shard: "0"}
+      - targets: ["replica-1:8000"]
+        labels: {role: replica, shard: "1"}

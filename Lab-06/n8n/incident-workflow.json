@@ -1,0 +1,83 @@
+{
+  "name": "SOA Lab 6 - automated incidents",
+  "nodes": [
+    {
+      "id": "580e60f4-a779-47fa-94f7-f2f120fbaabe",
+      "name": "Alertmanager webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soa-incidents",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "f124eb79-6bd5-467f-a50d-d9653d188266"
+    },
+    {
+      "id": "c62b50ad-2aa4-4f7c-9e15-2ee37aa36149",
+      "name": "Classify and validate incident",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const payload = $json.body ?? $json;\nif (!Array.isArray(payload.alerts) || payload.alerts.length === 0) throw new Error('Invalid Alertmanager payload');\nconst supported = {NodeDown:'critical', HighLatency:'warning', ReplicationLag:'critical'};\nconst alerts = payload.alerts.filter(a => supported[a.labels?.alertname]).map(a => ({...a, labels:{...a.labels, severity:supported[a.labels.alertname]}}));\nif (!alerts.length) return [];\nreturn [{json:{status:payload.status, alerts}}];"
+      }
+    },
+    {
+      "id": "0988e808-4a26-4ed5-8384-839763ff7990",
+      "name": "Create or resolve incident ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        490,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://incidents:8000/tickets",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Alertmanager webhook": {
+      "main": [
+        [
+          {
+            "node": "Classify and validate incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify and validate incident": {
+      "main": [
+        [
+          {
+            "node": "Create or resolve incident ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

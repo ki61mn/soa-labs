@@ -1,0 +1,93 @@
+name: soa-lab6
+x-node: &node
+  build: .
+  environment:
+    LAB_FAULTS: "1"
+    LOKI_URL: http://loki:3100/loki/api/v1/push
+    OTLP_HTTP_URL: http://jaeger:4318/v1/traces
+  restart: unless-stopped
+services:
+  coordinator:
+    <<: *node
+    command: ["python","cluster.py","--role","coordinator","--name","coordinator","--host","0.0.0.0","--port","8000","--logs","/data/logs"]
+    ports: ["127.0.0.1:18600:8000"]
+    volumes: ["coordinator-data:/data"]
+  primary-0:
+    <<: *node
+    command: ["python","cluster.py","--role","primary","--name","primary-0","--shard","0","--host","0.0.0.0","--port","8000","--replica","http://replica-0:8000","--db","/data/fuel.db","--logs","/data/logs"]
+    ports: ["127.0.0.1:18601:8000"]
+    volumes: ["p0-data:/data"]
+  primary-1:
+    <<: *node
+    command: ["python","cluster.py","--role","primary","--name","primary-1","--shard","1","--host","0.0.0.0","--port","8000","--replica","http://replica-1:8000","--db","/data/fuel.db","--logs","/data/logs"]
+    ports: ["127.0.0.1:18602:8000"]
+    volumes: ["p1-data:/data"]
+  replica-0:
+    <<: *node
+    command: ["python","cluster.py","--role","replica","--name","replica-0","--shard","0","--host","0.0.0.0","--port","8000","--db","/data/fuel.db","--logs","/data/logs"]
+    ports: ["127.0.0.1:18603:8000"]
+    volumes: ["r0-data:/data"]
+  replica-1:
+    <<: *node
+    command: ["python","cluster.py","--role","replica","--name","replica-1","--shard","1","--host","0.0.0.0","--port","8000","--db","/data/fuel.db","--logs","/data/logs"]
+    ports: ["127.0.0.1:18604:8000"]
+    volumes: ["r1-data:/data"]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro","./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro","prom-data:/prometheus"]
+    ports: ["127.0.0.1:19090:9090"]
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml","--storage.path=/alertmanager"]
+    volumes: ["./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro","alert-data:/alertmanager"]
+    ports: ["127.0.0.1:19093:9093"]
+  grafana:
+    image: grafana/grafana:11.5.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro","./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro","grafana-data:/var/lib/grafana"]
+    ports: ["127.0.0.1:13000:3000"]
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes: ["./monitoring/loki.yml:/etc/loki/loki.yml:ro","loki-data:/loki"]
+    ports: ["127.0.0.1:13100:3100"]
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["127.0.0.1:16686:16686"]
+  incidents:
+    build: .
+    command: ["python","incidents.py","--host","0.0.0.0","--port","8000","--db","/data/tickets.db"]
+    ports: ["127.0.0.1:18606:8000"]
+    environment:
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_PROJECT_KEY: ${JIRA_PROJECT_KEY:-}
+      JIRA_EMAIL: ${JIRA_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+    volumes: ["incident-data:/data"]
+  n8n:
+    image: n8nio/n8n:1.82.3
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      GENERIC_TIMEZONE: Europe/Kyiv
+    volumes: ["n8n-data:/home/node/.n8n","./n8n:/workflows:ro"]
+    ports: ["127.0.0.1:15678:5678"]
+volumes:
+  coordinator-data:
+  p0-data:
+  p1-data:
+  r0-data:
+  r1-data:
+  prom-data:
+  alert-data:
+  grafana-data:
+  loki-data:
+  incident-data:
+  n8n-data:
